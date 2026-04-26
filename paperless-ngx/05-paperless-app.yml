@@ -1,0 +1,93 @@
+# paperless-app.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-media-r2-pvc
+  namespace: paperless
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: paperless-r2-sc
+  resources:
+    requests:
+      storage: 10Gi # This is virtual, R2 is elastic
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-data-pvc
+  namespace: paperless
+spec:
+  accessModes: 
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless
+  namespace: paperless
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paperless
+  template:
+    metadata:
+      labels:
+        app: paperless
+    spec:
+      containers:
+        - name: paperless
+          image: ghcr.io/paperless-ngx/paperless-ngx:latest
+          env:
+          - name: PAPERLESS_REDIS
+            value: redis://redis:6379
+          - name: PAPERLESS_DBHOST
+            value: postgres
+          - name: PAPERLESS_DBNAME
+            value: paperless
+          - name: PAPERLESS_DBUSER
+            value: paperless
+          - name: PAPERLESS_DBPASS
+            value: paperlesspass
+          - name: PAPERLESS_URL
+            value: https://paperless.yourdomain.com
+          - name: PAPERLESS_TIME_ZONE
+            value: "UTC"
+          - name: PAPERLESS_OCR_LANGUAGE
+            value: "eng"
+          # Important for Rclone mount permissions
+          - name: USERMAP_UID
+            value: "1000"
+          - name: USERMAP_GID
+            value: "1000"
+      ports:
+          - containerPort: 8000
+      volumeMounts:
+          - name: media
+            mountPath: /usr/src/paperless/media
+          - name: data
+            mountPath: /usr/src/paperless/data
+        # Optional: Add a consume folder PVC if you want to upload via FTP/SMB
+      volumes:
+      - name: media
+        persistentVolumeClaim:
+          claimName: paperless-media-r2-pvc
+      - name: data
+        persistentVolumeClaim:
+          claimName: paperless-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperless
+  namespace: paperless
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+  selector:
+    app: paperless

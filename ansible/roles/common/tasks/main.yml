@@ -1,0 +1,19 @@
+- name: Disable swap
+  command: swapoff -a
+
+- name: Disable swap permanently
+  replace: 
+    path: /etc/fstab
+    regexp: '^.*swap.*$'
+    replace: '# commented swap'
+
+- name: Load kernel modules
+  modprobe:
+    name: br_netfilter
+
+- name: Set sysctl for Kubernetes networking
+  sysctl:
+    name: net.ipv4.ip_forward
+    value: 1
+    state: present
+

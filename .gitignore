@@ -1,0 +1,47 @@
+# ====================================================================
+# Kubernetes & Application Secrets
+# ====================================================================
+# Specific secrets file mentioned in your paperless-ngx directory
+
+# General patterns for secrets just in case you create others
+.env
+.env.*
+
+# ====================================================================
+# Terraform
+# ====================================================================
+# Local .terraform directories (contains providers and modules)
+# .tfstate files (Contains plain text secrets of your infrastructure)
+terraform/environments/dev/*.tfstate
+terraform/environments/dev/.terraform/
+terraform/environments/dev/terraform.tfstate
+terraform/environments/dev/terraform.tfstate.backup
+terraform/environments/dev/.terraform.lock.hcl
+
+# Variables files (Often contains sensitive data)
+*.tfvars
+*.tfvars.json
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Ignore override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ====================================================================
+# Ansible
+# ====================================================================
+# Ansible retry files
+*.retry
+
+# ====================================================================
+# OS & IDE Specific
+# ====================================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

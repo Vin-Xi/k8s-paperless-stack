@@ -1,0 +1,2 @@
+- name: Join Kubernetes cluster
+  command: "{{ hostvars['master'].kube_join_command }}"

@@ -1,0 +1,19 @@
+- name: Setup all nodes
+  hosts: k8s
+  become: yes
+  roles:
+    - common
+    - containerd
+    - kubeadm
+
+- name: Setup master
+  hosts: master
+  become: yes
+  roles:
+    - master
+
+- name: Join workers
+  hosts: workers
+  become: yes
+  roles:
+    - worker
